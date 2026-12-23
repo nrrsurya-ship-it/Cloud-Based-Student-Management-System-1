@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Attendance Records</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+            padding: 30px;
+            text-align: center;
+        }
+
+        h2 {
+            color: #243b55;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            overflow-x: auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background: #243b55;
+            color: white;
+        }
+
+        tr:nth-child(even) {
+            background: #f2f2f2;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #007bff;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+
+        .empty {
+            color: #666;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h2>Student Attendance Records</h2>
+
+    <div class="container">
+
+        {% if attendance_records %}
+
+        <table>
+            <tr>
+                <th>Register Number</th>
+                <th>Student Name</th>
+                <th>Month</th>
+                <th>Year</th>
+                <th>Working Days</th>
+                <th>Days Present</th>
+                <th>Attendance Percentage</th>
+            </tr>
+
+            {% for record in attendance_records %}
+            <tr>
+                <td>{{ record[0] }}</td>
+                <td>{{ record[1] }}</td>
+                <td>{{ record[2] }}</td>
+                <td>{{ record[3] }}</td>
+                <td>{{ record[4] }}</td>
+                <td>{{ record[5] }}</td>
+                <td>{{ "%.2f"|format(record[6]) }}%</td>
+            </tr>
+            {% endfor %}
+
+        </table>
+
+        {% else %}
+
+        <p class="empty">No attendance records available.</p>
+
+        {% endif %}
+
+    </div>
+
+    <a href="{{ url_for('faculty_dashboard') }}" class="back">
+        Back to Faculty Dashboard
+    </a>
+
+</body>
+</html>

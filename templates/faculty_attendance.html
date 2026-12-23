@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Faculty Attendance Management</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .container {
+            background: white;
+            width: 450px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            color: #243b55;
+        }
+
+        label {
+            display: block;
+            text-align: left;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        select, input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 7px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 20px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+
+        .message {
+            color: green;
+            margin-top: 15px;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Faculty Attendance Management</h2>
+
+    {% if message %}
+        <p class="message">{{ message }}</p>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('faculty_attendance') }}">
+
+        <label>Select Student</label>
+        <select name="student_id" required>
+            <option value="">Choose Student</option>
+
+            {% for student in students %}
+                <option value="{{ student[0] }}">
+                    {{ student[1] }} - {{ student[2] }}
+                </option>
+            {% endfor %}
+        </select>
+
+        <label>Month</label>
+        <select name="month" required>
+            <option value="">Select Month</option>
+            {% for month in range(1, 13) %}
+                <option value="{{ month }}">{{ month }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Year</label>
+        <input type="number" name="year" min="2020" max="2100" required>
+
+        <label>Total Working Days</label>
+        <input type="number" name="total_working_days"
+               min="1" required>
+
+        <label>Days Present</label>
+        <input type="number" name="days_present"
+               min="0" required>
+
+        <button type="submit">Save Attendance</button>
+
+    </form>
+
+    <a class="back" href="{{ url_for('faculty_dashboard') }}">
+        Back to Faculty Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

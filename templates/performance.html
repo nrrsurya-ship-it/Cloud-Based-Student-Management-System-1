@@ -1,0 +1,331 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Academic Performance</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            text-align: center;
+            margin: 0;
+        }
+
+        .header {
+            background: #243b55;
+            color: white;
+            padding: 20px;
+        }
+
+        .container {
+            margin: 40px auto;
+            max-width: 800px;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .card {
+            background: #e8f0fe;
+            margin: 15px 0;
+            padding: 18px;
+            border-radius: 8px;
+        }
+
+        .prediction-card {
+            background: #e0f2fe;
+            border: 2px solid #0284c7;
+            margin: 30px auto;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        .prediction-value {
+            font-size: 30px;
+            font-weight: bold;
+            color: #047857;
+            margin: 15px;
+        }
+
+        h2 {
+            color: #243b55;
+        }
+
+        .value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1565c0;
+        }
+
+        .chart-container {
+            width: 100%;
+            max-width: 650px;
+            margin: 30px auto;
+        }
+
+        a {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 20px;
+            background: #243b55;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>Academic Performance Analysis</h1>
+    <p>Welcome, {{ username }}</p>
+</div>
+
+<div class="container">
+
+    <h2>Your Performance Summary</h2>
+
+    <div class="card">
+        <p>Total Subjects</p>
+        <div class="value">{{ total_subjects }}</div>
+    </div>
+
+    <div class="card">
+        <p>Total Marks Obtained</p>
+        <div class="value">{{ total_marks }}</div>
+    </div>
+
+    <div class="card">
+        <p>Maximum Marks</p>
+        <div class="value">{{ maximum_marks }}</div>
+    </div>
+
+    <div class="card">
+        <p>Overall Percentage</p>
+        <div class="value">{{ percentage }}%</div>
+    </div>
+
+    <div class="card">
+        <p>Performance Grade</p>
+        <div class="value">{{ grade }}</div>
+    </div>
+
+    <!-- Machine Learning Prediction -->
+
+    <div class="prediction-card">
+
+        <h2>AI-Based Student Performance Prediction</h2>
+
+        <p>Attendance Percentage</p>
+
+        <div class="value">
+            {{ attendance_percentage }}%
+        </div>
+
+        <p>Internal Marks Percentage</p>
+
+        <div class="value">
+            {{ percentage }}%
+        </div>
+
+        <h3>Predicted Student Performance</h3>
+
+        {% if predicted_performance %}
+
+        <div class="prediction-value">
+            {{ predicted_performance | upper }}
+        </div>
+
+        {% else %}
+
+        <p>Prediction is not available yet.</p>
+
+        {% endif %}
+
+        <p>
+            Prediction generated using the trained Machine Learning model.
+        </p>
+
+    </div>
+
+    <h2>Grade Distribution</h2>
+
+    <div class="chart-container">
+        <canvas id="gradeChart"></canvas>
+    </div>
+
+    <h2>Subject-wise Marks Analysis</h2>
+
+    <div class="chart-container">
+        <canvas id="marksChart"></canvas>
+    </div>
+
+    <a href="/student_dashboard">Back to Dashboard</a>
+
+</div>
+
+<script>
+
+    // Subject-wise Marks Bar Chart
+
+    const subjectNames = {{ subject_names | tojson }};
+    const subjectMarks = {{ subject_marks | tojson }};
+    const subjectMaxMarks = {{ subject_max_marks | tojson }};
+
+    const ctx = document.getElementById('marksChart');
+
+    new Chart(ctx, {
+        type: 'bar',
+
+        data: {
+            labels: subjectNames,
+
+            datasets: [
+                {
+                    label: 'Marks Obtained',
+                    data: subjectMarks,
+                    backgroundColor: '#2563eb'
+                },
+                {
+                    label: 'Maximum Marks',
+                    data: subjectMaxMarks,
+                    backgroundColor: '#93c5fd'
+                }
+            ]
+        },
+
+        options: {
+            responsive: true,
+
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 25,
+                    ticks: {
+                        stepSize: 5
+                    },
+                    title: {
+                        display: true,
+                        text: 'Marks'
+                    }
+                }
+            }
+        }
+    });
+
+
+    // Dynamic Grade Distribution Pie Chart
+
+    const gradeLabels = {{ grade_labels | tojson }};
+    const gradeCounts = {{ grade_counts | tojson }};
+
+    const gradeCtx = document.getElementById('gradeChart');
+
+    new Chart(gradeCtx, {
+        type: 'pie',
+
+        data: {
+            labels: gradeLabels,
+            datasets: [{
+                label: 'Number of Students',
+                data: gradeCounts,
+
+                backgroundColor: [
+                    '#16a34a',
+                    '#2563eb',
+                    '#eab308',
+                    '#f97316',
+                    '#dc2626',
+                    '#64748b'
+                ]
+            }]
+        },
+
+        options: {
+            responsive: true,
+
+            plugins: {
+                legend: {
+                    position: 'bottom'
+                },
+
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return context.label + ': ' + context.raw + ' student(s)';
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+</script>
+
+
+<!-- Subject Improvement Recommendations -->
+
+<div style="
+    background: white;
+    margin: 30px auto;
+    padding: 25px;
+    max-width: 900px;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+">
+
+    <h2 style="color: #243b55;">
+        AI-Based Subject Improvement Recommendations
+    </h2>
+
+    <p>Personalized suggestions based on your academic performance.</p>
+
+    {% for item in recommendations %}
+
+    <div style="
+        background: #f0f4f8;
+        padding: 18px;
+        margin: 15px 0;
+        border-radius: 8px;
+        text-align: left;
+    ">
+
+        <h3>{{ item.subject }}</h3>
+
+        <p>
+            <strong>Subject Percentage:</strong>
+            {{ item.percentage }}%
+        </p>
+
+        <p>
+            <strong>Performance:</strong>
+            {{ item.level }}
+        </p>
+
+        <p>
+            <strong>Recommendation:</strong>
+            {{ item.suggestion }}
+        </p>
+
+        <p>
+            <strong>Subject Improvement Tip:</strong>
+            {{ item.subject_tip }}
+        </p>
+
+    </div>
+
+    {% else %}
+
+    <p>No subject recommendations available yet.</p>
+
+    {% endfor %}
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Dashboard</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+        }
+
+        .header {
+            background: #2563eb;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .dashboard {
+            background: white;
+            width: 80%;
+            margin: 35px auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px #ccc;
+            text-align: center;
+        }
+
+        .profile {
+            background: #eaf1ff;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 25px auto;
+            text-align: left;
+            max-width: 600px;
+        }
+
+        .profile p {
+            padding: 8px;
+            border-bottom: 1px solid #d1d5db;
+        }
+
+        .card {
+            display: inline-block;
+            background: #eaf1ff;
+            padding: 25px;
+            margin: 15px;
+            width: 180px;
+            border-radius: 10px;
+        }
+
+        .logout {
+            display: inline-block;
+            background: #dc2626;
+            color: white;
+            padding: 12px 25px;
+            border-radius: 6px;
+            text-decoration: none;
+            margin-top: 20px;
+        }
+
+        .logout:hover {
+            background: #991b1b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="header">
+        <h1>Student Performance Management System</h1>
+        <h3>Welcome, {{ username }}!</h3>
+    </div>
+
+    <div class="dashboard">
+
+        <h2>Academic Dashboard</h2>
+
+        <h2>My Student Profile</h2>
+
+        <div class="profile">
+
+            <p><strong>Register Number:</strong>
+                {{ student[0] }}</p>
+
+            <p><strong>Student Name:</strong>
+                {{ student[1] }}</p>
+
+            <p><strong>Email:</strong>
+                {{ student[2] }}</p>
+
+            <p><strong>Department:</strong>
+                {{ student[3] }}</p>
+
+            <p><strong>Academic Year:</strong>
+                {{ student[4] }}</p>
+
+            <p><strong>Semester:</strong>
+                {{ student[5] }}</p>
+
+        </div>
+
+        <div class="card">
+            <h3>My Profile</h3>
+            <p>Student Information</p>
+        </div>
+
+        <a href="/attendance" style="text-decoration:none; color:black;">
+
+            <div class="card">
+                <h3>Attendance</h3>
+                <p>View Attendance</p>
+            </div>
+
+        </a>
+
+        <a href="/marks" style="text-decoration:none; color:black;">
+
+            <div class="card">
+                <h3>Marks</h3>
+                <p>View Academic Marks</p>
+            </div>
+
+        </a>
+
+        <a href="/performance" style="text-decoration:none; color:black;">
+
+            <div class="card">
+                <h3>Performance</h3>
+                <p>View Analysis</p>
+            </div>
+
+        </a>
+
+        <a href="/performance_history" style="text-decoration:none; color:black;">
+
+            <div class="card">
+                <h3>Performance History</h3>
+                <p>Track Previous Assessments</p>
+            </div>
+
+        </a>
+        <a href="{{ url_for('generate_student_pdf', student_id=session['student_id']) }}"
+   style="text-decoration:none; color:white;">
+
+    <div class="card" style="background:#dc2626;">
+        <h3>Download PDF</h3>
+        <p>Download My Performance Report</p>
+    </div>
+    <a href="{{ url_for('ai_assistant') }}" class="btn btn-primary">
+    AI Assistant
+</a>
+
+</a>
+
+        <a href="/logout" class="logout">Logout</a>
+
+    </div>
+
+</body>
+</html>

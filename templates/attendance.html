@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+
+<html> \<head>     \<title>Student Attendance\</title>
+
+
+<style>
+    body {
+        font-family: Arial;
+        background: #f0f4f8;
+        margin: 0;
+    }
+
+    .header {
+        background: #2563eb;
+        color: white;
+        padding: 25px;
+        text-align: center;
+    }
+
+    .container {
+        background: white;
+        width: 80%;
+        margin: 35px auto;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 0 10px #ccc;
+        text-align: center;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 25px;
+    }
+
+    th, td {
+        padding: 15px;
+        border: 1px solid #ddd;
+    }
+
+    th {
+        background: #2563eb;
+        color: white;
+    }
+
+    .back {
+        display: inline-block;
+        background: #2563eb;
+        color: white;
+        padding: 12px 25px;
+        text-decoration: none;
+        border-radius: 5px;
+        margin-top: 25px;
+    }
+</style>
+
+
+</head>
+
+<body>
+
+<div class="header">
+&#x20;   \<h1>Student Attendance\</h1>
+&#x20;   \<h3>Welcome, {{ username }}!\</h3>
+</div>
+
+<div class="container">
+
+
+<h2>Monthly Attendance Report</h2>
+
+<table>
+    <tr>
+        <th>Month</th>
+        <th>Year</th>
+        <th>Working Days</th>
+        <th>Days Present</th>
+        <th>Days Absent</th>
+        <th>Attendance %</th>
+    </tr>
+
+    {% for record in attendance %}
+    <tr>
+        <td>{{ record[0] }}</td>
+        <td>{{ record[1] }}</td>
+        <td>{{ record[2] }}</td>
+        <td>{{ record[3] }}</td>
+        <td>{{ record[2] - record[3] }}</td>
+        <td>{{ record[4] }}%</td>
+    </tr>
+    {% endfor %}
+
+</table>
+
+<a href="/student_dashboard" class="back">
+    Back to Dashboard
+</a>
+
+
+</div>
+
+</body>
+</html>

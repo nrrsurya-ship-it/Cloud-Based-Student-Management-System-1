@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Registration</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f0f4f8;
+            text-align: center;
+            padding-top: 50px;
+        }
+
+        .register-box {
+            background: white;
+            width: 350px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px #ccc;
+        }
+
+        input {
+            width: 90%;
+            padding: 12px;
+            margin: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 12px;
+            width: 95%;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="register-box">
+
+    <h2>Student Registration</h2>
+    {% if message %}
+    <p style="color: green;">{{ message }}</p>
+{% endif %}
+
+    <form action="/register" method="POST">
+
+    <input type="text" name="register_number"
+    placeholder="Register Number" required>
+
+    <input type="text" name="student_name"
+    placeholder="Full Name" required>
+
+    <input type="email" name="email"
+    placeholder="Email Address" required>
+
+    <input type="text" name="department"
+    placeholder="Department" required>
+
+    <input type="number" name="academic_year"
+    placeholder="Academic Year" min="1" max="4" required>
+
+    <input type="number" name="semester"
+    placeholder="Semester" min="1" max="8" required>
+
+    <input type="password" name="password"
+    placeholder="Create Password" required>
+
+    <input type="password" name="confirm_password"
+    placeholder="Confirm Password" required>
+
+    <button type="submit">Register</button>
+
+</form>
+
+    <p>Already have an account?
+        <a href="/login">Login</a>
+    </p>
+
+</div>
+
+</body>
+</html>

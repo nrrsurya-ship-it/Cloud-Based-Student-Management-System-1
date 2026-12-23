@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Marks</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f0f4f8;
+            margin: 0;
+        }
+
+        .header {
+            background: #2563eb;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .container {
+            background: white;
+            width: 85%;
+            margin: 35px auto;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 0 10px #ccc;
+            text-align: center;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+        }
+
+        th, td {
+            padding: 15px;
+            border: 1px solid #ddd;
+        }
+
+        th {
+            background: #2563eb;
+            color: white;
+        }
+
+        .back {
+            display: inline-block;
+            background: #2563eb;
+            color: white;
+            padding: 12px 25px;
+            text-decoration: none;
+            border-radius: 5px;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>Student Marks Management</h1>
+    <h3>Welcome, {{ username }}!</h3>
+</div>
+
+<div class="container">
+
+    <h2>My Academic Marks</h2>
+
+    <table>
+        <tr>
+            <th>Subject</th>
+            <th>Semester</th>
+            <th>Assessment</th>
+            <th>Marks Obtained</th>
+            <th>Maximum Marks</th>
+            <th>Percentage</th>
+            <th>Date</th>
+        </tr>
+
+        {% for mark in marks %}
+        <tr>
+            <td>{{ mark[0] }}</td>
+            <td>{{ mark[1] }}</td>
+            <td>{{ mark[2] }}</td>
+            <td>{{ mark[3] }}</td>
+            <td>{{ mark[4] }}</td>
+            <td>{{ "%.2f"|format(mark[5]) }}%</td>
+            <td>{{ mark[6] }}</td>
+        </tr>
+        {% endfor %}
+
+    </table>
+
+    {% if not marks %}
+        <p>No marks available yet.</p>
+    {% endif %}
+
+    <a href="/student_dashboard" class="back">
+        Back to Dashboard
+    </a>
+
+</div>
+
+</body>
+</html>

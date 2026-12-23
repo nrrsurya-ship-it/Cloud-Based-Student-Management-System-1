@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Student Marks</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f0f4f8;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .container {
+            background: white;
+            width: 420px;
+            margin: auto;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #ccc;
+        }
+
+        input, select {
+            width: 90%;
+            padding: 12px;
+            margin: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            background: #007bff;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0056b3;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>Add Student Marks</h2>
+    {% if message %}
+    <p style="color: green; font-weight: bold;">
+        {{ message }}
+    </p>
+{% endif %}
+
+    <form method="POST">
+
+        <label>Select Student</label>
+        <select name="student_id" required>
+            <option value="">Select Student</option>
+
+            {% for student in students %}
+            <option value="{{ student[0] }}">
+                {{ student[1] }} - {{ student[2] }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <label>Select Subject</label>
+        <select name="subject_id" required>
+            <option value="">Select Subject</option>
+
+            {% for subject in subjects %}
+            <option value="{{ subject[0] }}">
+                {{ subject[1] }} - {{ subject[2] }}
+            </option>
+            {% endfor %}
+        </select>
+
+        <input type="text" name="assessment_name"
+               placeholder="Assessment Name (e.g. Internal Assessment 2)"
+               required>
+
+        <input type="number" name="marks_obtained"
+               placeholder="Marks Obtained" min="0" required>
+
+        <input type="number" name="max_marks"
+               placeholder="Maximum Marks" min="1" required>
+
+        <label>Assessment Date</label>
+        <input type="date" name="assessment_date" required>
+
+        <button type="submit">Save Marks</button>
+
+    </form>
+
+    <br>
+
+    <a href="{{ url_for('faculty_dashboard') }}">Back to Dashboard</a>
+
+</div>
+
+</body>
+</html>
