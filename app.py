@@ -1201,21 +1201,41 @@ def admin_edit_student(student_id):
 
         if request.method == 'POST':
 
+            register_number = request.form['register_number'].strip()
             student_name = request.form['student_name'].strip()
             email = request.form['email'].strip()
             department = request.form['department'].strip()
             academic_year = request.form['academic_year']
             semester = request.form['semester']
 
+            if not register_number or not student_name:
+                return "Register number and student name are required!"
+
+            # Check whether register number already exists
+            cursor.execute(
+                """SELECT student_id FROM students
+                   WHERE register_number = %s
+                   AND student_id != %s""",
+                (register_number, student_id)
+            )
+
+            existing_student = cursor.fetchone()
+
+            if existing_student:
+                return "Register number already exists!"
+
+            # Update student details
             cursor.execute(
                 """UPDATE students
-                   SET student_name = %s,
+                   SET register_number = %s,
+                       student_name = %s,
                        email = %s,
                        department = %s,
                        academic_year = %s,
                        semester = %s
                    WHERE student_id = %s""",
                 (
+                    register_number,
                     student_name,
                     email,
                     department,
