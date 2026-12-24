@@ -33,6 +33,7 @@ def home():
 def login():
 
     if request.method == 'POST':
+        print("LOGIN REQUEST RECEIVED", flush=True)
 
         username = request.form['username'].strip()
         password = request.form['password']
