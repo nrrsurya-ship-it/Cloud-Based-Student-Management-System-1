@@ -1,0 +1,209 @@
+/* ===== GLOBAL DESIGN ===== */
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f4f7fc;
+    color: #263445;
+    line-height: 1.6;
+}
+
+h1, h2, h3 {
+    color: #172b4d;
+    margin-bottom: 15px;
+}
+
+/* ===== HEADINGS ===== */
+
+h1 {
+    font-size: 30px;
+    font-weight: 700;
+}
+
+h2 {
+    font-size: 23px;
+}
+
+/* ===== CONTAINERS ===== */
+
+.container {
+    width: 92%;
+    max-width: 1250px;
+    margin: 30px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 14px;
+    box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+}
+
+/* ===== BUTTONS ===== */
+
+button, .btn {
+    background: #2457d6;
+    color: white;
+    border: none;
+    padding: 11px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    transition: 0.3s;
+}
+
+button:hover, .btn:hover {
+    background: #173fa8;
+    transform: translateY(-2px);
+}
+
+/* ===== INPUTS ===== */
+
+input, select, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 16px;
+    border: 1px solid #dce3ed;
+    border-radius: 8px;
+    outline: none;
+    font-size: 14px;
+}
+
+input:focus, select:focus, textarea:focus {
+    border-color: #2457d6;
+    box-shadow: 0 0 0 3px rgba(36,87,214,0.1);
+}
+
+/* ===== TABLES ===== */
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    background: white;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 20px 0;
+}
+
+th {
+    background: #172b4d;
+    color: white;
+    padding: 14px;
+    text-align: left;
+}
+
+td {
+    padding: 13px;
+    border-bottom: 1px solid #edf0f5;
+}
+
+tr:hover {
+    background: #f4f7fc;
+}
+
+/* ===== DASHBOARD CARDS ===== */
+
+.card {
+    background: white;
+    padding: 22px;
+    border-radius: 13px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+    margin: 12px 0;
+    transition: 0.3s;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 22px rgba(0,0,0,0.08);
+}
+
+/* ===== NAVIGATION ===== */
+
+nav {
+    background: #172b4d;
+    padding: 17px 25px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    margin-right: 20px;
+    font-weight: 500;
+}
+
+nav a:hover {
+    color: #8fb3ff;
+}
+
+/* ===== FORMS ===== */
+
+form {
+    max-width: 650px;
+    margin: 20px auto;
+}
+
+/* ===== ALERTS ===== */
+
+.alert {
+    padding: 13px;
+    border-radius: 8px;
+    margin: 12px 0;
+    background: #e8f1ff;
+    color: #17449c;
+}
+
+/* ===== LOGIN PAGE ===== */
+
+.login-container {
+    width: 100%;
+    max-width: 420px;
+    margin: 80px auto;
+    background: white;
+    padding: 35px;
+    border-radius: 15px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+}
+
+/* ===== LINKS ===== */
+
+a {
+    color: #2457d6;
+}
+
+a:hover {
+    color: #173fa8;
+}
+
+/* ===== RESPONSIVE DESIGN ===== */
+
+@media (max-width: 768px) {
+
+    .container {
+        width: 95%;
+        padding: 15px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
+    }
+
+    nav a {
+        display: inline-block;
+        margin: 5px;
+    }
+
+    form {
+        width: 100%;
+    }
+}
