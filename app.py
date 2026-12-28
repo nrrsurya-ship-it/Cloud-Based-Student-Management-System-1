@@ -1,9 +1,15 @@
 
  
 import os
+import uuid
+import time
+import cloudinary
+import cloudinary.uploader
+import cloudinary.utils
  
 from flask import Flask, render_template, request, session, redirect, url_for, send_file
 from werkzeug.security import check_password_hash, generate_password_hash
+from werkzeug.utils import secure_filename
 from mysql.connector import Error
 from config import get_db_connection
 from ml_model.recommendations import generate_subject_recommendations
@@ -16,8 +22,17 @@ from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import inch
  
+# ---------------- CLOUDINARY CONFIGURATION ----------------
+
+cloudinary.config(
+    cloud_name=os.getenv("bxqtpygn"),
+    api_key=os.getenv("988775147578789"),
+    api_secret=os.getenv("p_amWkFW8UNfZAfK7QqYrxfqKMQ"),
+    secure=True
+)
+
 app = Flask(__name__)
- 
+
 app.secret_key = os.getenv("SECRET_KEY")
  
  
@@ -1412,6 +1427,95 @@ def admin_performance_reports():
  
         if connection:
             connection.close()
+
+# ---------------- SECURE CLOUDINARY PDF REPORT DOWNLOAD ----------------
+
+@app.route('/download_cloudinary_report/<int:report_id>')
+def download_cloudinary_report(report_id):
+
+    if 'username' not in session:
+        return redirect(url_for('login'))
+
+    role = session.get('role')
+
+    if role not in ['admin', 'faculty', 'student']:
+        return "Access Denied!", 403
+
+    connection = None
+    cursor = None
+
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            SELECT
+                r.student_id,
+                r.file_name,
+                r.public_id,
+                s.department
+            FROM cloudinary_reports r
+            JOIN students s ON r.student_id = s.student_id
+            WHERE r.report_id = %s
+        """, (report_id,))
+
+        report = cursor.fetchone()
+
+        if not report:
+            return "Report not found.", 404
+
+        student_id = report[0]
+        file_name = report[1]
+        public_id = report[2]
+        student_department = report[3]
+
+        # Student can download only their own report
+        if role == 'student':
+
+            if int(session.get('student_id', 0)) != int(student_id):
+                return "Access Denied!", 403
+
+        # Faculty can download reports from their department
+        elif role == 'faculty':
+
+            cursor.execute("""
+                SELECT f.department
+                FROM faculty f
+                JOIN users u ON f.user_id = u.user_id
+                WHERE u.username = %s
+            """, (session['username'],))
+
+            faculty = cursor.fetchone()
+
+            if not faculty:
+                return "Faculty details not found!", 403
+
+            if faculty[0] != student_department:
+                return "Access Denied!", 403
+
+        # Admin can download any report
+
+        download_url = cloudinary.utils.private_download_url(
+            public_id,
+            "pdf",
+            resource_type="image",
+            type="authenticated",
+            expires_at=int(time.time()) + 300,
+            attachment=True
+        )
+
+        return redirect(download_url)
+
+    except Exception as e:
+        print("Cloudinary Report Download Error:", e, flush=True)
+        return "Unable to download report.", 500
+
+    finally:
+        if cursor:
+            cursor.close()
+
+        if connection:
+            connection.close()
  
 # ---------------- GENERATE STUDENT PERFORMANCE PDF ----------------
  
@@ -1675,15 +1779,68 @@ def generate_student_pdf(student_id):
         ))
  
         document.build(story)
- 
-        buffer.seek(0)
- 
-        return send_file(
-            buffer,
-            as_attachment=True,
-            download_name=f"{register_number}_performance_report.pdf",
-            mimetype="application/pdf"
-        )
+
+        # ---------------- UPLOAD PDF TO CLOUDINARY ----------------
+        cloudinary_report_uploaded = False
+        cloudinary_report_public_id = None
+        try:
+            buffer.seek(0)
+
+            report_file_name = f"{register_number}_performance_report.pdf"
+
+            upload_result = cloudinary.uploader.upload(
+                buffer,
+                resource_type="image",
+                type="authenticated",
+                public_id=f"student_reports/{register_number}_{uuid.uuid4().hex}"
+            )
+
+            cursor.execute("""
+                INSERT INTO cloudinary_reports
+                (student_id, file_name, public_id, secure_url, uploaded_by)
+                VALUES (%s, %s, %s, %s, %s)
+            """, (
+                student_id,
+                report_file_name,
+                upload_result["public_id"],
+                upload_result["secure_url"],
+                session.get("username")
+            ))
+
+            connection.commit()
+
+            print("PDF uploaded to Cloudinary successfully!", flush=True)
+            cloudinary_report_uploaded = True
+            cloudinary_report_public_id = upload_result["public_id"]
+
+        except Exception as upload_error:
+            print("Cloudinary PDF Upload Error:", upload_error, flush=True)
+
+        # ---------------- DOWNLOAD PDF ----------------
+
+        if cloudinary_report_uploaded:
+
+            download_url = cloudinary.utils.private_download_url(
+                cloudinary_report_public_id,
+                "pdf",
+                resource_type="image",
+                type="authenticated",
+                expires_at=int(time.time()) + 300,
+                attachment=True
+            )
+
+            return redirect(download_url)
+
+        else:
+            # If Cloudinary upload fails, preserve local PDF download
+            buffer.seek(0)
+
+            return send_file(
+                buffer,
+                as_attachment=True,
+                download_name=f"{register_number}_performance_report.pdf",
+                mimetype="application/pdf"
+            )
  
     except Exception as e:
         print("PDF Generation Error:", e)
@@ -2914,7 +3071,248 @@ def ai_assistant():
         reply=reply
     )
  
- 
+# ---------------- ADMIN DOCUMENT MANAGEMENT ----------------
+
+@app.route('/admin_documents', methods=['GET', 'POST'])
+def admin_documents():
+
+    if 'username' not in session or session.get('role') != 'admin':
+        return redirect(url_for('login'))
+
+    connection = None
+    cursor = None
+
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+
+        if request.method == 'POST':
+
+            student_id = request.form.get('student_id')
+            document_type = request.form.get('document_type')
+            uploaded_file = request.files.get('document')
+
+            if not student_id or not document_type:
+                return "Please select a student and document type."
+
+            if not uploaded_file or not uploaded_file.filename:
+                return "Please select a document."
+
+            filename = secure_filename(uploaded_file.filename)
+
+            allowed_extensions = {'pdf', 'png', 'jpg', 'jpeg'}
+
+            if (
+                '.' not in filename or
+                filename.rsplit('.', 1)[1].lower() not in allowed_extensions
+            ):
+                return "Only PDF, PNG and JPG files are allowed."
+
+            if not uploaded_file.mimetype in [
+                'application/pdf',
+                'image/png',
+                'image/jpeg'
+            ]:
+                return "Invalid file type."
+
+            cursor.execute(
+                "SELECT student_id FROM students WHERE student_id = %s",
+                (student_id,)
+            )
+
+            if not cursor.fetchone():
+                return "Student not found."
+
+            # Upload as an authenticated Cloudinary asset
+            upload_result = cloudinary.uploader.upload(
+                uploaded_file,
+                resource_type="image",
+                type="authenticated",
+                folder="student_documents",
+                public_id=uuid.uuid4().hex
+            )
+
+            cursor.execute("""
+                INSERT INTO student_documents
+                (student_id, file_name, document_type, public_id, uploaded_by)
+                VALUES (%s, %s, %s, %s, %s)
+            """, (
+                student_id,
+                filename,
+                document_type,
+                upload_result['public_id'],
+                session.get('username')
+            ))
+
+            connection.commit()
+
+            print("Student document uploaded successfully!", flush=True)
+
+            return redirect(url_for('admin_documents'))
+
+        # Retrieve uploaded documents
+        cursor.execute("""
+            SELECT
+                d.document_id,
+                d.student_id,
+                s.student_name,
+                d.file_name,
+                d.document_type,
+                d.created_at
+            FROM student_documents d
+            JOIN students s ON d.student_id = s.student_id
+            ORDER BY d.created_at DESC
+        """)
+
+        documents = cursor.fetchall()
+
+        # Retrieve students for the upload form
+        cursor.execute("""
+            SELECT student_id, register_number, student_name
+            FROM students
+            ORDER BY student_name
+        """)
+
+        students = cursor.fetchall()
+
+        return render_template(
+            'admin_documents.html',
+            documents=documents,
+            students=students
+        )
+
+    except Exception as e:
+        if connection:
+            connection.rollback()
+
+        print("Admin Document Error:", e, flush=True)
+
+        return "Unable to manage documents. Check server logs."
+
+    finally:
+        if cursor:
+            cursor.close()
+
+        if connection:
+            connection.close()
+
+# ---------------- DELETE STUDENT DOCUMENT ----------------
+
+@app.route('/delete_student_document/<int:document_id>', methods=['POST'])
+def delete_student_document(document_id):
+
+    if 'username' not in session or session.get('role') != 'admin':
+        return redirect(url_for('login'))
+
+    connection = None
+    cursor = None
+
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            SELECT public_id
+            FROM student_documents
+            WHERE document_id = %s
+        """, (document_id,))
+
+        document = cursor.fetchone()
+
+        if not document:
+            return "Document not found.", 404
+
+        public_id = document[0]
+
+        result = cloudinary.uploader.destroy(
+            public_id,
+            resource_type="image",
+            type="authenticated",
+            invalidate=True
+        )
+
+        if result.get('result') not in ['ok', 'not found']:
+            return "Cloudinary could not delete the document.", 500
+
+        cursor.execute("""
+            DELETE FROM student_documents
+            WHERE document_id = %s
+        """, (document_id,))
+
+        connection.commit()
+
+        return redirect(url_for('admin_documents'))
+
+    except Exception as e:
+        if connection:
+            connection.rollback()
+
+        print("Document Delete Error:", e, flush=True)
+        return "Unable to delete document.", 500
+
+    finally:
+        if cursor:
+            cursor.close()
+
+        if connection:
+            connection.close()
+
+# ---------------- SECURE STUDENT DOCUMENT DOWNLOAD ----------------
+
+@app.route('/download_student_document/<int:document_id>')
+def download_student_document(document_id):
+
+    if 'username' not in session or session.get('role') != 'admin':
+        return redirect(url_for('login'))
+
+    connection = None
+    cursor = None
+
+    try:
+        connection = get_db_connection()
+        cursor = connection.cursor()
+
+        cursor.execute("""
+            SELECT public_id, file_name
+            FROM student_documents
+            WHERE document_id = %s
+        """, (document_id,))
+
+        document = cursor.fetchone()
+
+        if not document:
+            return "Document not found.", 404
+
+        public_id = document[0]
+        file_name = document[1]
+
+        file_format = file_name.rsplit('.', 1)[-1].lower()
+
+        download_url = cloudinary.utils.private_download_url(
+            public_id,
+            file_format,
+            resource_type="image",
+            type="authenticated",
+            expires_at=int(time.time()) + 300,
+            attachment=True
+        )
+
+        return redirect(download_url)
+
+    except Exception as e:
+        print("Document Download Error:", e, flush=True)
+        return "Unable to download document.", 500
+
+    finally:
+        if cursor:
+            cursor.close()
+
+        if connection:
+            connection.close()
+
+
+
+
 # ---------------- RUN APPLICATION ----------------
  
 if __name__ == "__main__":

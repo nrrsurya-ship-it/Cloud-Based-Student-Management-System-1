@@ -179,6 +179,7 @@
     <a href="{{ url_for('admin_performance_reports') }}">📊 Performance Reports</a>
 
     <a href="{{ url_for('admin_performance_history') }}">📈 Performance History</a>
+    <a href="{{ url_for('admin_documents') }}">📁 Document Management</a>
 
     <a href="{{ url_for('ai_assistant') }}">🤖 AI Assistant</a>
 
@@ -311,6 +312,16 @@
                     Open Assistant
                 </a>
             </div>
+            <div class="col-md-6 col-xl-4">
+    <div class="module-card">
+        <div class="module-icon">📁</div>
+        <h5>Document Management</h5>
+        <p>Upload and manage student certificates and academic documents.</p>
+        <a href="{{ url_for('admin_documents') }}" class="btn btn-primary">
+            Manage Documents
+        </a>
+    </div>
+</div>
         </div>
 
     </div>
