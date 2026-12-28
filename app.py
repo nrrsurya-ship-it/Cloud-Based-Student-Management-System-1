@@ -30,7 +30,7 @@ print("API Secret loaded:", bool(os.getenv("CLOUDINARY_API_SECRET")), flush=True
 
 cloudinary.config(
     cloud_name=os.getenv("CLOUDINARY_CLOUD_NAME"),
-    api_key=os.getenv("CLOUDINARY_API-KEY"),
+    api_key=os.getenv("CLOUDINARY_API_KEY"),
     api_secret=os.getenv("CLOUDINARY_API_SECRET"),
     secure=True
 )
