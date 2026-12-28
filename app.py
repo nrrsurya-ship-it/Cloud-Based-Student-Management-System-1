@@ -25,15 +25,15 @@ from reportlab.lib.units import inch
 # ---------------- CLOUDINARY CONFIGURATION ----------------
 
 cloudinary.config(
-    cloud_name=os.getenv("bxqtpygn"),
-    api_key=os.getenv("988775147578789"),
-    api_secret=os.getenv("p_amWkFW8UNfZAfK7QqYrxfqKMQ"),
+    cloud_name=os.getenv("CLOUDINARY_CLOUD_NAME"),
+    api_key=os.getenv("CLOUDINARY_API-KEY"),
+    api_secret=os.getenv("CLOUDINARY_API_SECRET"),
     secure=True
 )
 
 app = Flask(__name__)
 
-app.secret_key = os.getenv("p_amWkFW8UNfZAfK7QqYrxfqKMQ")
+app.secret_key = os.getenv("SECRET_KEY")
  
  
 # ---------------- HOME PAGE ----------------
