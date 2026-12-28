@@ -21,6 +21,10 @@ from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Table, Tabl
 from reportlab.lib import colors
 from reportlab.lib.styles import getSampleStyleSheet
 from reportlab.lib.units import inch
+
+print("Cloud Name loaded:", bool(os.getenv("CLOUDINARY_CLOUD_NAME")), flush=True)
+print("API Key loaded:", bool(os.getenv("CLOUDINARY_API_KEY")), flush=True)
+print("API Secret loaded:", bool(os.getenv("CLOUDINARY_API_SECRET")), flush=True)
  
 # ---------------- CLOUDINARY CONFIGURATION ----------------
 
