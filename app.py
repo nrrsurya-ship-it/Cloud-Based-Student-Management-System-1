@@ -33,7 +33,7 @@ cloudinary.config(
 
 app = Flask(__name__)
 
-app.secret_key = os.getenv("SECRET_KEY")
+app.secret_key = os.getenv("p_amWkFW8UNfZAfK7QqYrxfqKMQ")
  
  
 # ---------------- HOME PAGE ----------------
@@ -3185,7 +3185,9 @@ def admin_documents():
         if connection:
             connection.rollback()
 
-        print("Admin Document Error:", e, flush=True)
+        import traceback
+        traceback.print_exc()
+        print("Admin Document Error:", repr(e), flush=True)
 
         return "Unable to manage documents. Check server logs."
 
